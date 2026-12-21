@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "indexer": "node --conditions=react-server --import=tsx scripts/index-addresses.ts"
+    "indexer": "tsx scripts/index-addresses.ts"
   },
   "dependencies": {
     "better-sqlite3": "^12.4.1",

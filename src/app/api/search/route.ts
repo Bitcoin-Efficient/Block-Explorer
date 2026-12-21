@@ -4,7 +4,7 @@ import { apiError } from "@/server/http";
 import { BitcoinRpcError, rpc } from "@/server/rpc";
 
 function isAddressQuery(value: string): boolean {
-  return /^(?:btce1[ac-hj-np-z0-9]{20,90}|[Ee][1-9A-HJ-NP-Za-km-z]{20,40})$/i.test(value);
+  return /^(?:btce1[ac-hj-np-z0-9]{20,90}|(?:tb|bcrt)1[ac-hj-np-z0-9]{20,90}|[Ee][1-9A-HJ-NP-Za-km-z]{20,40})$/i.test(value);
 }
 
 export async function GET(request: Request): Promise<Response> {

@@ -13,8 +13,8 @@ export async function GET(
 ): Promise<Response> {
   try {
     const { address } = await context.params;
-    if (!/^(?:btce1[ac-hj-np-z0-9]{20,90}|[Ee][1-9A-HJ-NP-Za-km-z]{20,40})$/i.test(address)) {
-      return Response.json({ error: "Enter a valid-looking Bitcoin Efficient address (btce1, E, or e prefix)." }, { status: 400 });
+    if (!/^(?:btce1[ac-hj-np-z0-9]{20,90}|(?:tb|bcrt)1[ac-hj-np-z0-9]{20,90}|[Ee][1-9A-HJ-NP-Za-km-z]{20,40})$/i.test(address)) {
+      return Response.json({ error: "Enter a valid-looking Bitcoin Efficient address (btce1, tb1, bcrt1, E, or e prefix)." }, { status: 400 });
     }
 
     const database = getDatabase();

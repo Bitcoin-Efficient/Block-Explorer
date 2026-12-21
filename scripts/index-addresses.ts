@@ -1,9 +1,13 @@
-import "server-only";
-
 import type Database from "better-sqlite3";
+import { existsSync } from "node:fs";
 import type { RpcTransaction } from "../src/lib/types";
 import { getDatabase } from "../src/server/database";
 import { rpc, rpcBatch } from "../src/server/rpc";
+
+const localEnvironment = ".env.local";
+if (existsSync(localEnvironment)) {
+  process.loadEnvFile(localEnvironment);
+}
 
 interface BlockchainInfo {
   chain: string;

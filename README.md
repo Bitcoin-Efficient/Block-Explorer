@@ -54,5 +54,6 @@ Use `npm run build` and `npm start` for a production build and server. Configure
 | `DATABASE_PATH` | `./data/address-index.sqlite` | SQLite address-index path |
 | `BTCE_SEED_NODE` | `seed.bitcoinefficient.com` | Public seed node name |
 | `BTCE_STRATUM_URL` | `stratum+tcp://seed.bitcoinefficient.com:3333` | Public solo Stratum pool endpoint |
+| `BTCE_POOL_HASHRATE` | `Over 210 TH/s` | Reported Hashcash capacity shown by the mining panel |
 
 Do not commit `.env.local`, RPC cookies, passwords, or the generated address-index database.

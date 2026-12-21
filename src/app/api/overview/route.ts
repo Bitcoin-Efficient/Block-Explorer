@@ -75,6 +75,7 @@ export async function GET(): Promise<Response> {
       nextBlockLane: getMiningLane(0, chain.blocks + 1),
       stratumUrl: process.env.BTCE_STRATUM_URL ?? "stratum+tcp://seed.bitcoinefficient.com:3333",
       seedNode: process.env.BTCE_SEED_NODE ?? "seed.bitcoinefficient.com",
+      poolHashrate: process.env.BTCE_POOL_HASHRATE ?? "Over 210 TH/s",
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return apiError(error);

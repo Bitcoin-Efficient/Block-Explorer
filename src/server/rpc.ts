@@ -1,5 +1,3 @@
-import "server-only";
-
 import { readFile } from "node:fs/promises";
 
 interface RpcEnvelope<T> {

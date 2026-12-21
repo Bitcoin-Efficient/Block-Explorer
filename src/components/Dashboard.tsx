@@ -115,6 +115,7 @@ export default function Dashboard() {
                 <a href={overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}>
                   {overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}
                 </a>
+                <small>Reported Hashcash capacity: {overview?.poolHashrate ?? "Over 210 TH/s"}</small>
               </div>
             </div>
           </section>

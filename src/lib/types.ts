@@ -27,6 +27,7 @@ export interface Overview {
   addressIndex: { height: number | null; blockCount: number };
   stratumUrl: string;
   seedNode: string;
+  poolHashrate: string;
 }
 
 export interface RpcBlock {
