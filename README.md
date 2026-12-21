@@ -50,6 +50,7 @@ Use `npm run build` and `npm start` for a production build and server. Configure
 | `BTCE_RPC_URL` | `http://127.0.0.1:8632` | Node RPC URL |
 | `BTCE_RPC_USER` / `BTCE_RPC_PASSWORD` | unset | RPC basic-auth credentials; set both |
 | `BTCE_RPC_COOKIE_FILE` | unset | Path to the node's cookie file; alternative to credentials |
+| `BTCE_RPC_ALLOW_UNAUTHENTICATED` | `false` | Allows a read-only/public RPC endpoint with no cookie or password; do not enable for private node RPC |
 | `BTCE_RPC_TIMEOUT_MS` | `15000` | RPC request timeout |
 | `DATABASE_PATH` | `./data/address-index.sqlite` | SQLite address-index path |
 | `BTCE_SEED_NODE` | `seed.bitcoinefficient.com` | Public seed node name |

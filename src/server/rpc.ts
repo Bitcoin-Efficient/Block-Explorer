@@ -23,7 +23,7 @@ export class BitcoinRpcError extends Error {
 
 let nextRequestId = 1;
 
-async function getAuthorization(): Promise<string> {
+async function getAuthorization(): Promise<string | undefined> {
   const user = process.env.BTCE_RPC_USER;
   const password = process.env.BTCE_RPC_PASSWORD;
   if (user && password) {
@@ -35,6 +35,9 @@ async function getAuthorization(): Promise<string> {
 
   const cookiePath = process.env.BTCE_RPC_COOKIE_FILE;
   if (!cookiePath) {
+    if (process.env.BTCE_RPC_ALLOW_UNAUTHENTICATED === "true") {
+      return undefined;
+    }
     throw new Error("Configure Bitcoin Efficient RPC credentials or BTCE_RPC_COOKIE_FILE in the server environment.");
   }
   let cookie: string;
@@ -59,11 +62,12 @@ function getRpcUrl(): string {
 }
 
 async function postRpc<T>(body: unknown): Promise<T> {
+  const authorization = await getAuthorization();
   const response = await fetch(getRpcUrl(), {
     method: "POST",
     headers: {
-      authorization: await getAuthorization(),
       "content-type": "application/json",
+      ...(authorization ? { authorization } : {}),
     },
     body: JSON.stringify(body),
     cache: "no-store",

@@ -7,6 +7,13 @@ import type { Overview } from "@/lib/types";
 
 export default function Dashboard() {
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [stratum, setStratum] = useState<{
+    reachable: boolean;
+    endpoint: string;
+    extranonceSize: number | null;
+    poolHashrate: string;
+    error: string | null;
+  } | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -27,11 +34,23 @@ export default function Dashboard() {
         if (active) setLoading(false);
       }
     }
+    async function refreshStratum() {
+      try {
+        const response = await fetch("/api/mining", { cache: "no-store" });
+        const data = await response.json();
+        if (active) setStratum(response.ok ? data : null);
+      } catch {
+        if (active) setStratum(null);
+      }
+    }
     void refresh();
+    void refreshStratum();
     const timer = window.setInterval(refresh, 30_000);
+    const stratumTimer = window.setInterval(refreshStratum, 30_000);
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.clearInterval(stratumTimer);
     };
   }, []);
 
@@ -112,10 +131,10 @@ export default function Dashboard() {
               <p className="panel-footnote">Lane mix across the latest available blocks. Post-fork block versions identify each lane.</p>
               <div className="pool-endpoint">
                 <span>SOLO STRATUM POOL</span>
-                <a href={overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}>
-                  {overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}
+                <a href={stratum?.endpoint ?? overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}>
+                  {stratum?.endpoint ?? overview?.stratumUrl ?? "stratum+tcp://seed.bitcoinefficient.com:3333"}
                 </a>
-                <small>Reported Hashcash capacity: {overview?.poolHashrate ?? "Over 210 TH/s"}</small>
+                <small>{stratum?.reachable ? "Stratum live" : "Stratum status unavailable"} · Reported Hashcash capacity: {stratum?.poolHashrate ?? overview?.poolHashrate ?? "Over 210 TH/s"}</small>
               </div>
             </div>
           </section>
