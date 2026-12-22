@@ -75,7 +75,7 @@ export default function Dashboard() {
       {error && (
         <div className="notice notice-error" role="alert">
           <strong>Explorer is waiting for its node.</strong>
-          <span>{error} Configure the server-side RPC settings in <code>.env.local</code>; never expose RPC credentials to the browser.</span>
+          <span>{error} Configure the server-side RPC settings in <code>.env.local</code>.</span>
         </div>
       )}
       {overview?.warnings && <div className="notice notice-warn"><strong>Node warning</strong><span>{overview.warnings}</span></div>}

@@ -8,7 +8,7 @@ Bitcoin Efficient-branded block explorer for the Proof of Computation network. I
 - A Bitcoin Efficient node with its JSON-RPC interface enabled and reachable from the app server
 - For address history: an unpruned node with the complete chain data
 
-The mainnet node uses peer-to-peer port `8633` and RPC port `8632`. Keep RPC bound to localhost or a trusted private network; never expose it to the public internet. The explorer connects server-side, so RPC credentials are not sent to browsers.
+The mainnet node uses peer-to-peer port `8633` and RPC port `8632`. The explorer connects to RPC server-side.
 
 ## Run locally
 
@@ -32,7 +32,7 @@ The mainnet node uses peer-to-peer port `8633` and RPC port `8632`. Keep RPC bou
    npm run indexer
    ```
 
-The indexer starts at genesis to make address history complete. Bitcoin Efficient nodes retain Bitcoin history up to the fork block, so initial synchronization and indexing can take substantial time and disk space. Keep the indexer running; it follows new blocks and reconciles chain reorganizations. The index database is stored under `data/` by default and is not committed.
+The indexer starts at genesis to make address history complete. Bitcoin Efficient nodes retain Bitcoin history up to the fork block, so initial synchronization and indexing can take substantial time and disk space. Keep the indexer running; it follows new blocks and reconciles chain reorganizations. The index database is stored under `data/` by default.
 
 Use `npm run build` and `npm start` for a production build and server. Configure the RPC cookie and database path in the server environment before starting either process.
 
@@ -50,11 +50,9 @@ Use `npm run build` and `npm start` for a production build and server. Configure
 | `BTCE_RPC_URL` | `http://127.0.0.1:8632` | Node RPC URL |
 | `BTCE_RPC_USER` / `BTCE_RPC_PASSWORD` | unset | RPC basic-auth credentials; set both |
 | `BTCE_RPC_COOKIE_FILE` | unset | Path to the node's cookie file; alternative to credentials |
-| `BTCE_RPC_ALLOW_UNAUTHENTICATED` | `false` | Allows a read-only/public RPC endpoint with no cookie or password; do not enable for private node RPC |
+| `BTCE_RPC_ALLOW_UNAUTHENTICATED` | `false` | Allows a read-only/public RPC endpoint with no cookie or password |
 | `BTCE_RPC_TIMEOUT_MS` | `15000` | RPC request timeout |
 | `DATABASE_PATH` | `./data/address-index.sqlite` | SQLite address-index path |
 | `BTCE_SEED_NODE` | `seed.bitcoinefficient.com` | Public seed node name |
 | `BTCE_STRATUM_URL` | `stratum+tcp://seed.bitcoinefficient.com:3333` | Public solo Stratum pool endpoint |
 | `BTCE_POOL_HASHRATE` | `Over 210 TH/s` | Reported Hashcash capacity shown by the mining panel |
-
-Do not commit `.env.local`, RPC cookies, passwords, or the generated address-index database.
