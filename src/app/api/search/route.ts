@@ -33,7 +33,11 @@ export async function GET(request: Request): Promise<Response> {
         .get(query.toLowerCase());
       if (tx) return Response.json({ href: `/tx/${query.toLowerCase()}` });
 
-      await rpc("getrawtransaction", [query.toLowerCase(), true]);
+      const mempool = await rpc<string[]>("getrawmempool");
+      if (mempool.includes(query.toLowerCase())) {
+        return Response.json({ href: `/tx/${query.toLowerCase()}` });
+      }
+
       return Response.json({ href: `/tx/${query.toLowerCase()}` });
     }
 

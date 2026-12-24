@@ -39,7 +39,7 @@ export default function BlockDetails({ id }: { id: string }) {
         <div className="panel-heading"><div><span className="section-kicker">BLOCK CONTENTS</span><h2>Transactions</h2></div><span className="panel-meta">{transactions.length.toLocaleString("en-US")} total</span></div>
         <div className="tx-list">
           {transactions.map((tx, index) => (
-            <Link href={`/tx/${tx.txid}`} className="tx-row" key={tx.txid}>
+            <Link href={`/tx/${tx.txid}?blockHash=${encodeURIComponent(block.hash)}`} className="tx-row" key={tx.txid}>
               <span className="tx-number">{String(index + 1).padStart(2, "0")}</span>
               <span className="tx-main"><strong>{shortHash(tx.txid, 14, 12)}</strong><small>{tx.vin.length} input{tx.vin.length === 1 ? "" : "s"} · {tx.vout.length} output{tx.vout.length === 1 ? "" : "s"}</small></span>
               <span className="row-arrow">↗</span>

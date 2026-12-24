@@ -11,13 +11,8 @@ interface BlockchainInfo {
   verificationprogress: number;
   initialblockdownload: boolean;
   bestblockhash: string;
-  warnings: string | string[];
-}
-
-interface MiningInfo {
   difficulty: number;
-  networkhashps: number;
-  pooledtx: number;
+  warnings: string | string[];
 }
 
 interface NetworkInfo {
@@ -30,11 +25,16 @@ interface PeerInfo {
   inbound: boolean;
 }
 
+interface MempoolInfo {
+  size: number;
+}
+
 export async function GET(): Promise<Response> {
   try {
-    const [chain, mining, network, peers] = await Promise.all([
+    const [chain, networkHashps, mempool, network, peers] = await Promise.all([
       rpc<BlockchainInfo>("getblockchaininfo"),
-      rpc<MiningInfo>("getmininginfo"),
+      rpc<number>("getnetworkhashps"),
+      rpc<MempoolInfo>("getmempoolinfo"),
       rpc<NetworkInfo>("getnetworkinfo"),
       rpc<PeerInfo[]>("getpeerinfo"),
     ]);
@@ -60,9 +60,9 @@ export async function GET(): Promise<Response> {
       syncing: chain.initialblockdownload,
       verificationProgress: chain.verificationprogress,
       bestBlockHash: chain.bestblockhash,
-      difficulty: mining.difficulty,
-      networkHashrate: mining.networkhashps,
-      mempoolTransactions: mining.pooledtx,
+      difficulty: chain.difficulty,
+      networkHashrate: networkHashps,
+      mempoolTransactions: mempool.size,
       connections: network.connections,
       inboundConnections: peers.filter((peer) => peer.inbound).length,
       outboundConnections: peers.filter((peer) => !peer.inbound).length,

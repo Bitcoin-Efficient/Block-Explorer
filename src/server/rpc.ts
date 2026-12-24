@@ -35,7 +35,7 @@ async function getAuthorization(): Promise<string | undefined> {
 
   const cookiePath = process.env.BTCE_RPC_COOKIE_FILE;
   if (!cookiePath) {
-    if (process.env.BTCE_RPC_ALLOW_UNAUTHENTICATED === "true") {
+    if (process.env.BTCE_RPC_ALLOW_UNAUTHENTICATED !== "false") {
       return undefined;
     }
     throw new Error("Configure Bitcoin Efficient RPC credentials or BTCE_RPC_COOKIE_FILE in the server environment.");
@@ -53,7 +53,7 @@ async function getAuthorization(): Promise<string | undefined> {
 }
 
 function getRpcUrl(): string {
-  const value = process.env.BTCE_RPC_URL ?? "http://127.0.0.1:8632";
+  const value = process.env.BTCE_RPC_URL ?? "https://rpc.bitcoinefficient.com";
   const url = new URL(value);
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("BTCE_RPC_URL must be an HTTP(S) URL without embedded credentials.");
@@ -74,10 +74,20 @@ async function postRpc<T>(body: unknown): Promise<T> {
     signal: AbortSignal.timeout(Number(process.env.BTCE_RPC_TIMEOUT_MS ?? 15000)),
   });
 
-  if (!response.ok) {
-    throw new Error(`Bitcoin Efficient RPC returned HTTP ${response.status}.`);
+  let envelope: T;
+  try {
+    envelope = await response.json() as T;
+  } catch {
+    if (!response.ok) {
+      throw new Error(`Bitcoin Efficient RPC returned HTTP ${response.status}.`);
+    }
+    throw new Error("Bitcoin Efficient RPC returned an invalid JSON response.");
   }
-  return (await response.json()) as T;
+  if (!response.ok) {
+    const rpcError = (envelope as RpcEnvelope<unknown>).error;
+    if (rpcError) throw new BitcoinRpcError(rpcError.message, rpcError.code);
+  }
+  return envelope;
 }
 
 export async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
@@ -94,18 +104,5 @@ export async function rpc<T>(method: string, params: unknown[] = []): Promise<T>
 
 export async function rpcBatch<T>(calls: RpcCall[]): Promise<T[]> {
   if (calls.length === 0) return [];
-  const requests = calls.map((call) => ({
-    jsonrpc: "1.0",
-    id: nextRequestId++,
-    method: call.method,
-    params: call.params ?? [],
-  }));
-  const response = await postRpc<Array<RpcEnvelope<T>>>(requests);
-  const byId = new Map(response.map((item) => [item.id, item]));
-  return requests.map((request) => {
-    const item = byId.get(request.id);
-    if (!item) throw new Error(`Bitcoin Efficient RPC omitted response ${request.id}.`);
-    if (item.error) throw new BitcoinRpcError(item.error.message, item.error.code);
-    return item.result;
-  });
+  return Promise.all(calls.map((call) => rpc<T>(call.method, call.params ?? [])));
 }
